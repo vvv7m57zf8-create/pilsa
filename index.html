@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>필사</title>
+<meta name="claude:search" content="매일 아침 6시 40분~7시, 밤 11시~11시 30분에 열면 필사할 문장을 보여주는 개인용 앱. 명언, 힘이 되는 글, 자기 다짐, 고전 중 문장 유형을 고를 수 있다. 줄이 그어진 노트 느낌의 화면. 필사 노트, 명언 알람과 비슷하다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="필사">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--ink:#1b2a41;--sub:#5d6b80;--line:#c9d3df;--card:#f8fafc;--accent:#2f5d9e;--on-accent:#fff;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--ink:#e8edf3;--sub:#93a1b5;--line:#25344a;--card:#162131;--accent:#7aa7e6;--on-accent:#0f1722;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1722;--ink:#e8edf3;--sub:#93a1b5;--line:#25344a;--card:#162131;--accent:#7aa7e6;--on-accent:#0f1722;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:28px 22px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-family:"Nanum Myeongjo",serif;font-size:22px;margin:0}
+.date{color:var(--sub);font-size:14px}
+.label{font-size:15px;color:var(--accent);font-weight:500;margin:36px 0 12px}
+.note{background:var(--card);border-radius:6px;padding:26px 22px 22px;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,var(--line) 47px,var(--line) 48px);background-position:0 26px}
+.quote{font-family:"Nanum Myeongjo",serif;font-size:25px;line-height:48px;margin:0;word-break:keep-all;font-weight:700}
+.by{font-size:14px;color:var(--sub);margin:18px 0 0;text-align:right}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 16px;min-height:44px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);width:100%;margin-top:18px;font-weight:500}
+.primary[disabled]{opacity:.6;cursor:default}
+.closed p{font-family:"Nanum Myeongjo",serif;font-size:19px;line-height:1.7;margin:30px 0 6px}
+.closed small{color:var(--sub);font-size:14px;line-height:1.6;display:block}
+section.settings{margin-top:44px;border-top:1px solid var(--line);padding-top:22px}
+h2{font-size:15px;margin:0 0 12px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--sub);margin:10px 0 0;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+ <header><h1>필사</h1><span class="date" id="date"></span></header>
+ <div id="view"></div>
+ <section class="settings">
+  <h2>필사할 문장 유형</h2>
+  <div class="chips" id="chips"></div>
+  <p class="hint" id="hint">하나 이상 골라 주세요.</p>
+  <h2 style="margin-top:26px">미리 보기</h2>
+  <div class="row">
+   <button id="pm">아침 문장 보기</button>
+   <button id="pe">저녁 문장 보기</button>
+   <button id="pn" hidden>돌아가기</button>
+  </div>
+  <p class="hint">정해진 시간이 아니어도 문장을 미리 확인할 수 있어요. 아침은 06:40~07:00, 저녁은 23:00~23:30에 자동으로 열려요.</p>
+ </section>
+</main>
+<script>
+var DATA={
+ "명언":[["천 리 길도 한 걸음부터.","노자"],["가장 어두운 밤도 결국 끝나고 해는 떠오른다.","빅토르 위고"],["우리가 반복해서 하는 행동이 곧 우리 자신이다.","윌 듀란트"],["오늘 할 수 있는 일을 내일로 미루지 마라.","벤저민 프랭클린"],["행복은 습관이다. 그것을 몸에 지녀라.","엘버트 허버드"],["시작이 반이다.","속담"]],
+ "힘이 되는 글":[["괜찮아, 잘하고 있어. 지금 속도로도 충분해.",""],["느려도 멈추지 않으면 반드시 닿는다.",""],["지금 힘든 건 자라고 있다는 증거야.",""],["작은 한 걸음이 큰 변화를 만든다.",""],["오늘의 나는 어제의 나보다 한 뼘 더 자랐다.",""],["포기하고 싶은 순간이 바로 가장 가까이 온 순간이다.",""]],
+ "자기 다짐":[["나는 오늘 내가 할 수 있는 최선을 다한다.",""],["나는 충분히 괜찮은 사람이다.",""],["감사할 일을 찾으면 하루가 달라진다.",""],["나는 나의 속도로 나아간다.",""],["오늘 하루를 정성껏 살아낸다.",""],["내가 선택한 길을 믿고 걸어간다.",""]],
+ "고전·철학":[["너 자신을 알라.","소크라테스"],["배우고 때때로 익히면 또한 기쁘지 아니한가.","공자"],["나는 생각한다, 고로 존재한다.","데카르트"],["삶이 있는 한 희망은 있다.","키케로"],["가장 중요한 것은 눈에 보이지 않아.","생텍쥐페리"],["인생은 가까이서 보면 비극, 멀리서 보면 희극이다.","찰리 채플린"]]
+};
+var KEYS=Object.keys(DATA), sel=KEYS.slice(), preview=null;
+function load(){try{var s=JSON.parse(localStorage.getItem("pilsa-types"));if(s&&s.length)sel=s.filter(function(k){return DATA[k]});if(!sel.length)sel=KEYS.slice()}catch(e){}}
+function save(){try{localStorage.setItem("pilsa-types",JSON.stringify(sel))}catch(e){}}
+function doneKey(slot){return "pilsa-done-"+dayStr()+"-"+slot}
+function isDone(slot){try{return localStorage.getItem(doneKey(slot))==="1"}catch(e){return false}}
+function setDone(slot){try{localStorage.setItem(doneKey(slot),"1")}catch(e){}}
+function dayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function dayNum(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function pad(n){return n<10?"0"+n:""+n}
+function currentSlot(){var d=new Date(),m=d.getHours()*60+d.getMinutes();
+ if(m>=400&&m<420)return 0; if(m>=1380&&m<1410)return 1; return null}
+function pick(slot){var pool=[];KEYS.forEach(function(k){if(sel.indexOf(k)>-1)pool=pool.concat(DATA[k])});
+ return pool[(dayNum()*2+slot)%pool.length]}
+function nextWindow(){var d=new Date(),m=d.getHours()*60+d.getMinutes();
+ if(m<400)return "오늘 아침 06:40"; if(m<1380)return "오늘 밤 23:00"; return "내일 아침 06:40"}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function render(){
+ var d=new Date();document.getElementById("date").textContent=(d.getMonth()+1)+"월 "+d.getDate()+"일 "+"일월화수목금토"[d.getDay()]+"요일";
+ var slot=preview!==null?preview:currentSlot(), v=document.getElementById("view");
+ document.getElementById("pn").hidden=preview===null;
+ if(slot===null){
+  v.innerHTML='<div class="closed"><p>지금은 필사 시간이 아니에요.</p><small>다음 필사: '+nextWindow()+'<br>아침 06:40~07:00 · 저녁 23:00~23:30</small></div>';return}
+ var q=pick(slot), name=slot===0?"아침 명언":"저녁 명언", done=preview===null&&isDone(slot);
+ v.innerHTML='<p class="label">'+name+(preview!==null?" (미리 보기)":"")+'</p><div class="note"><p class="quote">'+esc(q[0])+'</p>'+(q[1]?'<p class="by">'+esc(q[1])+'</p>':'')+'</div>'
+  +(preview===null?'<button class="primary" id="done"'+(done?' disabled':'')+'>'+(done?"필사 완료":"필사 마쳤어요")+'</button>':'');
+ var b=document.getElementById("done");if(b&&!done)b.onclick=function(){setDone(slot);render()};
+}
+function chips(){var c=document.getElementById("chips");c.innerHTML="";
+ KEYS.forEach(function(k){var b=document.createElement("button");b.textContent=k;b.setAttribute("aria-pressed",sel.indexOf(k)>-1);
+  b.onclick=function(){var i=sel.indexOf(k);
+   if(i>-1){if(sel.length===1){document.getElementById("hint").textContent="하나 이상은 선택해야 해요.";return}sel.splice(i,1)}else sel.push(k);
+   document.getElementById("hint").textContent="하나 이상 골라 주세요.";save();chips();render()};
+  c.appendChild(b)})}
+document.getElementById("pm").onclick=function(){preview=0;render()};
+document.getElementById("pe").onclick=function(){preview=1;render()};
+document.getElementById("pn").onclick=function(){preview=null;render()};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)render()});
+setInterval(function(){if(preview===null)render()},30000);
+load();chips();render();
+</script>
+</body>
+</html>
